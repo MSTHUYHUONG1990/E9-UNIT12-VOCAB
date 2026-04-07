@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 9 - Unit 12 Vocabulary</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#43cea2,#185a9d);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+h1{text-align:center;}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#43cea2;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#2bbf8a;}
+
+.question{
+    margin:12px 0;
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.correct{color:green;}
+.wrong{color:red;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+th{background:#43cea2;color:white;}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>English 9 - Unit 12 Vocabulary</h1>
+
+<div id="startScreen">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<form id="quizForm" class="hidden"></form>
+
+<div id="result" class="hidden"></div>
+
+<button id="retryBtn" class="hidden" onclick="restart()">Làm lại</button>
+<button id="clearBtn" class="hidden" onclick="clearData()">Xóa bảng</button>
+
+<h2>Bảng kết quả</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+const vocab = [
+["career","nghề nghiệp"],["orientation","định hướng"],["session","buổi học"],
+["informative","cung cấp thông tin"],["inform","thông báo"],["information","thông tin"],
+["informed","được thông báo"],["vocational college","trường dạy nghề"],
+["training course","khóa đào tạo"],["academic","thuộc học thuật"],
+["mechanic","thợ cơ khí"],["hairdresser","thợ làm tóc"],
+["garment worker","công nhân may"],["bartender","nhân viên pha chế"],
+["bartending","nghề pha chế"],["teacher’s college","trường sư phạm"],
+["fashion designer","nhà thiết kế thời trang"],["formal training","đào tạo chính quy"],
+["achieve","đạt được"],["achievement","thành tựu"],
+["choose","chọn"],["choice","sự lựa chọn"],
+["passion","đam mê"],["passionate","đam mê"],
+["theoretical","thuộc lý thuyết"],["theory","lý thuyết"],
+["physical","thuộc thể chất"],["physically","về mặt thể chất"],
+["physics","môn vật lý"],["physician","bác sĩ"],["physicist","nhà vật lý"],
+["business management","quản trị kinh doanh"],["pressure","áp lực"],
+["income","thu nhập"],["tailor","thợ may"],["surgeon","bác sĩ phẫu thuật"],
+["surgery","ca phẫu thuật"],["surgical","thuộc phẫu thuật"],
+["assembly worker","công nhân lắp ráp"],["cashier","thu ngân"],
+["software engineer","kỹ sư phần mềm"],
+["repeat","lặp lại"],["repetition","sự lặp lại"],["repetitive","lặp đi lặp lại"],
+["fabric","vải"],["demanding","đòi hỏi cao"],["well-paid","lương cao"],
+["medical university","đại học y"],["hand-eye","tay-mắt"],
+["coordination","sự phối hợp"],["decide","quyết định"],
+["decision","quyết định"],["decisive","quyết đoán"],
+["hands-on","thực hành"],["scanner","máy quét"],
+["calculator","máy tính"],["calculation","sự tính toán"],
+["calculate","tính toán"],["inquiring","ham học hỏi"]
+];
+
+let questions=[];
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+document.getElementById("startScreen").classList.add("hidden");
+let form=document.getElementById("quizForm");
+form.classList.remove("hidden");
+
+questions=vocab.map(v=>{
+let correct=v[1];
+let opts=[correct];
+while(opts.length<4){
+let r=vocab[Math.floor(Math.random()*vocab.length)][1];
+if(!opts.includes(r)) opts.push(r);
+}
+return {q:v[0],options:shuffle(opts),answer:correct};
+});
+
+questions.forEach((q,i)=>{
+let div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<b>Câu ${i+1}: ${q.q}</b><br>`+
+q.options.map(o=>`<label><input type="radio" name="q${i}" value="${o}"> ${o}</label><br>`).join("");
+form.appendChild(div);
+});
+
+form.innerHTML+=`<button type="button" onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+let correct=0;
+let html="";
+
+questions.forEach((q,i)=>{
+let ans=document.querySelector(`input[name=q${i}]:checked`);
+if(ans && ans.value===q.answer){
+correct++;
+html+=`<p class="correct">Câu ${i+1}: Đúng</p>`;
+}else{
+html+=`<p class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.answer})</p>`;
+}
+});
+
+let score=(correct/59*10).toFixed(2);
+
+let res=document.getElementById("result");
+res.classList.remove("hidden");
+res.innerHTML=`<h2>Kết quả</h2>
+<p>Đúng: ${correct}/59</p>
+<p>Điểm: ${score}</p>`+html;
+
+document.getElementById("retryBtn").classList.remove("hidden");
+document.getElementById("clearBtn").classList.remove("hidden");
+
+save(correct,score);
+load();
+}
+
+function save(correct,score){
+let data=JSON.parse(localStorage.getItem("quiz12"))||[];
+data.push({
+name:document.getElementById("name").value,
+class:document.getElementById("class").value,
+correct,score,
+time:new Date().toLocaleString()
+});
+localStorage.setItem("quiz12",JSON.stringify(data));
+}
+
+function load(){
+let data=JSON.parse(localStorage.getItem("quiz12"))||[];
+let body=document.getElementById("tableBody");
+body.innerHTML="";
+data.forEach((d,i)=>{
+body.innerHTML+=`<tr>
+<td>${i+1}</td>
+<td>${d.name}</td>
+<td>${d.class}</td>
+<td>${d.correct}</td>
+<td>${d.score}</td>
+<td>${d.time}</td>
+</tr>`;
+});
+}
+
+function restart(){location.reload();}
+function clearData(){
+localStorage.removeItem("quiz12");
+load();
+}
+
+load();
+
+</script>
+
+</body>
+</html>
